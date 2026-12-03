@@ -118,6 +118,23 @@ export async function loadMenuItems(): Promise<MenuItem[]> {
 export async function persistMenuItems(items: MenuItem[]): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 }
+
+export async function saveMenuItem(item: MenuItem, editingId: string | null): Promise<MenuItem[]> {
+  const items = await loadMenuItems();
+  const updatedItems = editingId
+    ? items.map((existingItem) => (existingItem.id === editingId ? item : existingItem))
+    : [item, ...items];
+
+  await persistMenuItems(updatedItems);
+  return updatedItems;
+}
+
+export async function deleteMenuItem(itemId: string): Promise<MenuItem[]> {
+  const items = await loadMenuItems();
+  const updatedItems = items.filter((item) => item.id !== itemId);
+  await persistMenuItems(updatedItems);
+  return updatedItems;
+}
 // Reusable helpers (added in Part 3)
 export type CourseFilter = 'All' | Course;
 export const COURSE_FILTERS: CourseFilter[] = ['All', ...COURSE_OPTIONS];
