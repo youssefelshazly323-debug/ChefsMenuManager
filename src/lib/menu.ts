@@ -97,34 +97,18 @@ export async function loadMenuItems(): Promise<MenuItem[]> {
     }
 
     const parsed = JSON.parse(rawValue) as MenuItem[];
-    if (!Array.isArray(parsed) || parsed.length === 0) {
+    if (!Array.isArray(parsed)) {
+      await persistMenuItems(DEFAULT_MENU_ITEMS);
       return DEFAULT_MENU_ITEMS;
     }
-const items = parsed.map((item) => ({
-  ...item,
-  image:
-    item.id === 'choc-lava-cake'
-      ? COURSE_IMAGES.Dessert
-      : item.image || getMenuItemImage(item.name, item.course),
-}));
 
-const fruitTartExists = items.some(
-  (item) => item.id === 'fruit-tart'
-);
+    const items = parsed.map((item) => ({
+      ...item,
+      image: item.image || getMenuItemImage(item.name, item.course),
+    }));
 
-if (!fruitTartExists) {
-  const fruitTart = DEFAULT_MENU_ITEMS.find(
-    (item) => item.id === 'fruit-tart'
-  );
-
-  if (fruitTart) {
-    items.push(fruitTart);
-  }
-}
-
-await persistMenuItems(items);
-
-return items;
+    await persistMenuItems(items);
+    return items;
   } catch (error) {
     console.warn('Failed to load menu items', error);
     return DEFAULT_MENU_ITEMS;
