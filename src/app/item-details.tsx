@@ -32,11 +32,16 @@ export default function ItemDetailsScreen() {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
-          const items = await loadMenuItems();
-          await persistMenuItems(items.filter((menuItem) => menuItem.id !== item.id));
-          Alert.alert('Menu item deleted', `${item.name} has been removed from your menu.`, [
-            { text: 'OK', onPress: () => router.back() },
-          ]);
+          try {
+            const items = await loadMenuItems();
+            await persistMenuItems(items.filter((menuItem) => menuItem.id !== item.id));
+            Alert.alert('Menu item deleted', `${item.name} has been removed from your menu.`, [
+              { text: 'OK', onPress: () => router.back() },
+            ]);
+          } catch (error) {
+            console.warn('Failed to delete menu item', error);
+            Alert.alert('Could not delete dish', 'Please try again.');
+          }
         },
       },
     ]);
