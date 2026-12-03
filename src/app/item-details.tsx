@@ -8,7 +8,7 @@ import { AppButton } from '@/components/menu/app-button';
 import { EmptyState } from '@/components/menu/empty-state';
 import { ScreenHeader } from '@/components/menu/screen-header';
 import { colors, fonts } from '@/constants/app-theme';
-import { MenuItem, formatPrice, loadMenuItems, persistMenuItems } from '@/lib/menu';
+import { MenuItem, deleteMenuItem, formatPrice, loadMenuItems } from '@/lib/menu';
 
 export default function ItemDetailsScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
@@ -33,8 +33,7 @@ export default function ItemDetailsScreen() {
         style: 'destructive',
         onPress: async () => {
           try {
-            const items = await loadMenuItems();
-            await persistMenuItems(items.filter((menuItem) => menuItem.id !== item.id));
+            await deleteMenuItem(item.id);
             Alert.alert('Menu item deleted', `${item.name} has been removed from your menu.`, [
               { text: 'OK', onPress: () => router.back() },
             ]);
