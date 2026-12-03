@@ -14,7 +14,7 @@ import {
   MenuItem,
   getMenuItemImage,
   loadMenuItems,
-  persistMenuItems,
+  saveMenuItem,
   validateMenuForm,
 } from '@/lib/menu';
 
@@ -63,11 +63,7 @@ export default function AddItemScreen() {
         image: getMenuItemImage(name.trim(), course),
       };
 
-      const updatedItems = isEditing
-        ? items.map((item) => (item.id === editingItemId ? menuItem : item))
-        : [menuItem, ...items];
-
-      await persistMenuItems(updatedItems);
+      await saveMenuItem(menuItem, editingItemId);
       Alert.alert(
         isEditing ? 'Menu item updated' : 'Menu item added',
         `${menuItem.name} has been ${isEditing ? 'updated' : 'saved'} successfully.`,
